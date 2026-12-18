@@ -205,6 +205,9 @@ sub _parse {
             my $parse_point = sub {
                 my ( $elem, $attr ) = @_;
                 my $pt = $parse_deep->( $elem, $attr );
+                # Elements from other namespaces (e.g. <groundspeak:cache>,
+                # allowed by the GPX 1.0 schema) are not point fields: skip them
+                delete @{$pt}{ grep { /:/ } keys %{$pt} };
                 return Geo::Gpx::Point->new( %{$pt}, precision => $self->{_precision} )
                 };
 
